@@ -12,6 +12,11 @@
 | [ukalipsloth.github.io/hanshin-18gwan-xr](https://ukalipsloth.github.io/hanshin-18gwan-xr/) (현장 QR로 시작하도록 설계됨) | 2026.9. ~ 2026.12. | 정지원(팀장), 박주호 | Unity 6 · Needle Engine · TypeScript · WebXR · Tripo AI · Mixamo · Blender |
 
 <p align="center">
+  <img src="docs/images/demo.gif" width="240" alt="시연 GIF: 메인 힌트, 가짜 QR 미니게임, 서브 힌트, 엔딩"><br>
+  <sub>웹 시연 영상 전체(3분 22초)는 <a href="https://github.com/UkalipSloth/hanshin-18gwan-webxr-code/releases/tag/v6.1">v6.1 릴리스</a>에 첨부되어 있습니다.</sub>
+</p>
+
+<p align="center">
   <img src="docs/images/01_objectives.png" width="190" alt="학습 목표 화면">
   <img src="docs/images/09_main_hint_pause.png" width="190" alt="메인 힌트 화면">
   <img src="docs/images/12_trap_badge.png" width="190" alt="가짜 QR 함정 배지">

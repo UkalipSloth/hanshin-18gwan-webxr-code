@@ -102,6 +102,7 @@ const CSS = `
 .hx-pause .btns{display:flex;flex-direction:column;gap:10px;width:min(340px,100%);margin-top:6px}
 .hx-pause .hx-act{width:100%}
 .hx-pause .hx-act.ghost{background:transparent;color:#fff;border:2px solid #ffffff88;box-shadow:none}
+.hx-photo-cap{font-size:12px;color:#5a628f;text-align:center;margin:-2px 0 6px;word-break:keep-all}
 .hx-photo{width:100%;aspect-ratio:4/3;border-radius:14px;background:#eef0ff center/cover no-repeat;border:2px dashed #9aa4d6;display:flex;align-items:center;justify-content:center;color:#7a83b8;font-size:14px;font-weight:700;margin:8px 0;text-align:center;padding:10px;word-break:keep-all}
 .hx-code{font-size:46px;font-weight:900;letter-spacing:.08em;color:#1b2a6b;margin:6px 0}
 .hx-code small{display:block;font-size:13px;letter-spacing:0;color:#666;font-weight:600;margin-top:4px}
@@ -732,8 +733,12 @@ export class HanshinUI {
         const box = el("div", "hx-photo", parent);
         box.textContent = caption;
         if (!src) return box;
+        const cap = el("div", "hx-photo-cap", parent);
         const img = new Image();
-        img.onload = () => { box.textContent = ""; box.style.backgroundImage = `url("${src}")`; box.style.borderStyle = "solid"; };
+        img.onload = () => {
+            box.textContent = ""; box.style.backgroundImage = `url("${src}")`; box.style.borderStyle = "solid";
+            cap.textContent = caption; // 사진이 뜨면 설명은 사진 아래 작은 글씨로
+        };
         img.src = src;
         return box;
     }

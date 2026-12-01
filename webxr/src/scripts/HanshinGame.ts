@@ -37,6 +37,7 @@ export class HanshinGame extends Behaviour {
         HanshinGame.instance = this;
         GameState.handleResetParam();
         this.ui = new HanshinUI(this.context.arOverlayElement ?? this.context.domElement);
+        this.ui.onNewRun = () => this.goTo(GameState.floors[0].qr, true);
     }
 
     onDestroy() {
@@ -154,8 +155,39 @@ export class HanshinGame extends Behaviour {
     // @nonSerialized
     currentQr = "1";
 
-    async goTo(qr: string) {
+    /** 이번 탭에서 '이어하기/새 탐험'을 이미 물어봤는지 */
+    private runChecked = false;
+
+    /**
+     * 예전 기록이 남아 있을 때 묻기 (진행 기록은 이 휴대폰 브라우저에 기간 제한 없이 남음)
+     * - 1단계 QR: 기록이 있으면 '이어서 하기 / 새로 시작'
+     * - 어느 QR이든: 완주한 지 6시간이 지났으면 새 탐험을 먼저 권함
+     */
+    private async checkRun(isFirstStage: boolean): Promise<boolean> {
+        if (this.runChecked) return false;
+        this.runChecked = true;
+        try { if (sessionStorage.getItem("hx_run_checked") === "1") return false; sessionStorage.setItem("hx_run_checked", "1"); } catch { /* 무시 */ }
+        if (!GameState.hasProgress) return false;
+        if (!isFirstStage && !GameState.staleRun) return false;
+        const d = GameState.data;
+        const cards = GameState.floors.filter(f => f.clue && GameState.hasClue(f.clue.id)).length;
+        const done = GameState.completed;
+        const pick = await this.ui.infoCard(c => {
+            c.innerHTML = `<div class="tag">지난 탐험 기록이 있어요</div><div class="nm" style="margin-top:8px">${done ? "이 휴대폰으로 이미 완주한 기록이에요" : "이어서 할까요, 새로 시작할까요?"}</div>
+                <div class="tx">단서 카드 ${cards}장 · 함정 배지 ${d.badges.length}개 · 포토카드 ${d.profCards.length}장${done ? " · 완주 ✅" : ""}\n\n다른 사람이 쓰던 휴대폰이거나 다시 도전하고 싶다면 <b>새로 시작</b>을 눌러 주세요.</div>`;
+        }, done ? [{ label: "새로 시작", primary: true }, { label: "기록 이어 보기" }] : [{ label: "이어서 하기", primary: true }, { label: "새로 시작" }]);
+        const fresh = done ? pick === 0 : pick === 1;
+        if (fresh) { GameState.reset(); this.ui.refreshHeader(); }
+        return fresh;
+    }
+
+    async goTo(qr: string, force = false) {
         const { floor, fake } = GameState.resolveQr(qr);
+        if (!force && (floor || fake)) {
+            const fresh = await this.checkRun(!!floor && floor.id === GameState.floors[0].id);
+            // 새로 시작했는데 1단계가 아닌 QR이면 → 1단계부터 안내
+            if (fresh && floor && floor.id !== GameState.floors[0].id) this.ui.toast("새 탐험을 시작했어요! 이 단계부터 이어서 해도 돼요", 2400);
+        }
         if ((!floor && !fake) || !this.switcher || this.loading) {
             if (!floor && !fake) {
                 // 주소를 직접 바꿔 들어오면 여기로 옴 → 숨은 QR을 찾도록 안내만 보여 줌

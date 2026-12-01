@@ -1,6 +1,8 @@
 import { Animator, Behaviour, BoxCollider, CapsuleCollider, Collider, PointerEventData, registerType, serializable, SphereCollider } from "@needle-tools/engine";
 import { Object3D, Vector3 } from "three";
 import { Effects } from "./Effects.js";
+import { GameState } from "./GameState.js";
+import { HanshinGame } from "./HanshinGame.js";
 
 /**
  * 마스코트(쿠오/한꾸/한고미) 연출.
@@ -246,9 +248,32 @@ export class MascotActor extends Behaviour {
         this.play(state || this.danceState);
     }
 
+    private taps: number[] = [];
+
     onPointerClick(_args: PointerEventData) {
+        // 숨은 이스터에그: 2초 안에 5번 연속으로 누르면 비밀 춤 + 비밀 배지
+        const now = this.context.time.time;
+        this.taps = this.taps.filter(t => now - t < 2).concat(now);
+        if (this.taps.length >= 5 && this.isVisible) {
+            this.taps = [];
+            this.secretDance();
+            return;
+        }
         if (!this.danceOnTap || !this.isVisible || this.talking || this.isDancing) return;
         this.dance();
+    }
+
+    private secretDance() {
+        const name = this.mascotName || "마스코트";
+        this.talking = false;
+        this.dance(this.funStates.includes("Fun_Flair") ? "Fun_Flair" : this.danceState, 4);
+        Effects.confetti(this.gameObject, 2);
+        Effects.ring(this.gameObject, "#c79bff");
+        const ui = HanshinGame.instance?.ui;
+        if (!ui) return;
+        const isNew = GameState.addSecret(name);
+        ui.sfx("secret");
+        ui.toast(isNew ? `✨ 비밀 발견! ${name}의 숨은 춤\n비밀 배지를 얻었어요 (카드북에서 확인)` : `✨ ${name}의 숨은 춤!`, 2600);
     }
 
     /** 상태 전환 (fade = 크로스페이드 초: 걷기→다른 동작도 끊기지 않게) */

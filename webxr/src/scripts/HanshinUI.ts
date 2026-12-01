@@ -19,7 +19,7 @@ const CSS = `
 .hx-clues{display:flex;gap:4px}
 .hx-dot{width:28px;height:28px;border-radius:50%;border:2px solid #ffffff88;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;color:#ffffff88}
 .hx-dot.on{background:#ffd34d;border-color:#ffd34d;color:#1b2a6b}
-.hx-btn-icon{border:0;background:#ffffff26;color:#fff;border-radius:10px;padding:8px 12px;font-size:15px;font-weight:700}
+.hx-btn-icon{border:0;background:#ffffff26;color:#fff;border-radius:10px;padding:8px 10px;font-size:15px;font-weight:700;white-space:nowrap;flex:none}
 .hx-hint{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);background:#1b2a6bcc;color:#fff;padding:9px 16px;border-radius:20px;font-size:15px;font-weight:700;white-space:nowrap;display:none;animation:hxPulse 1.6s infinite}
 .hx-bottom{position:absolute;left:0;right:0;bottom:0;padding:12px 12px calc(env(safe-area-inset-bottom) + 30px);display:flex;flex-direction:column;gap:8px;pointer-events:none}
 .hx-dialog{pointer-events:auto;background:#fffffff2;border-radius:18px;padding:14px 16px 12px;box-shadow:0 6px 24px #0004;display:none;animation:hxUp .25s ease-out}
@@ -138,6 +138,73 @@ const CSS = `
 @keyframes hxPulse{50%{opacity:.6}}
 @keyframes hxRot{to{transform:rotate(360deg)}}
 @keyframes hxSway{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+
+/* ---- 자세히 보기(3D 유품이 화면 가운데로) : 대화창을 작게, 가장자리 어둡게 ---- */
+.hx-vig{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .45s;background:radial-gradient(ellipse 78% 46% at 50% 38%,transparent 52%,#0b1240b8 100%)}
+.hx-pill{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 62px);transform:translateX(-50%);background:#ffffffe6;color:#1b2a6b;padding:7px 14px;border-radius:18px;font-size:13px;font-weight:800;white-space:nowrap;display:none;box-shadow:0 4px 14px #0003}
+.hx-root.inspect .hx-vig{opacity:1}
+.hx-root.inspect .hx-pill{display:block;animation:hxFade .4s}
+.hx-root.inspect .hx-top{opacity:.35;transition:opacity .3s}
+.hx-root.inspect .hx-hint,.hx-root.inspect .hx-arrow{display:none!important}
+.hx-root.inspect .hx-bottom{padding-bottom:calc(env(safe-area-inset-bottom) + 14px)}
+.hx-root.inspect .hx-dialog{background:#ffffffe8;padding:9px 13px 8px;border-radius:15px;max-height:31vh;overflow:auto}
+.hx-root.inspect .hx-text{font-size:15px;line-height:1.5;min-height:0}
+.hx-root.inspect .hx-speaker{font-size:12px;padding:2px 8px;margin-bottom:4px}
+/* ---- 카드 공개 연출 (확대 + 회전 + 홀로그램) ---- */
+.hx-rv{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 42%,#3a3f9ee6,#0b1240f5 72%);pointer-events:auto;animation:hxFade .25s;perspective:1100px;overflow:hidden}
+.hx-rv .rays{position:absolute;width:160vmax;height:160vmax;left:50%;top:44%;transform:translate(-50%,-50%);background:repeating-conic-gradient(var(--rc,#ffd34d) 0deg 6deg,transparent 6deg 18deg);opacity:0;transition:opacity .8s;-webkit-mask:radial-gradient(circle,#000 0,transparent 42%);mask:radial-gradient(circle,#000 0,transparent 42%);animation:hxRot 22s linear infinite;pointer-events:none}
+.hx-rv.shown .rays{opacity:.28}
+.hx-rv .rtag{position:relative;color:var(--rc,#ffd34d);font-weight:900;letter-spacing:.12em;font-size:13px;margin-bottom:14px;opacity:0;transition:opacity .4s;text-shadow:0 2px 10px #000a}
+.hx-rv.shown .rtag{opacity:1}
+.hx-rv .tilt{position:relative;transform-style:preserve-3d;transition:transform .12s ease-out}
+.hx-rv .flip{position:relative;width:min(250px,64vw);aspect-ratio:5/7;transform-style:preserve-3d;animation:hxReveal 1.6s cubic-bezier(.2,.8,.2,1) both}
+.hx-rv .face{position:absolute;inset:0;border-radius:18px;-webkit-backface-visibility:hidden;backface-visibility:hidden;overflow:hidden;box-shadow:0 18px 50px #000b}
+.hx-rv .back{background:repeating-linear-gradient(45deg,#ffffff12 0 8px,transparent 8px 16px),linear-gradient(150deg,#1b2a6b,#5b4fc4);display:flex;align-items:center;justify-content:center;color:#ffd34d;font-size:64px;font-weight:900;border:4px solid #ffd34d}
+.hx-rv .front{transform:rotateY(180deg);background:linear-gradient(160deg,#fff,#eef0ff);border:4px solid var(--rc,#ffd34d);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 16px;text-align:center}
+.hx-rv .front .em{font-size:54px;line-height:1.1}
+.hx-rv .front .kw{font-size:clamp(28px,9vw,40px);font-weight:900;color:#1b2a6b;margin:6px 0;word-break:keep-all}
+.hx-rv .front .nm{font-size:15px;font-weight:800;margin-bottom:8px;color:#1d1d3a;word-break:keep-all}
+.hx-rv .front .tx{font-size:13px;line-height:1.5;color:#444;white-space:pre-line;word-break:keep-all;overflow:auto;max-height:52%}
+.hx-rv .holo{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:.5;background:linear-gradient(115deg,transparent 22%,#ff8af0 36%,#8affff 46%,#fff78a 56%,transparent 70%);background-size:260% 260%;background-position:var(--hx,50%) var(--hy,50%);transition:background-position .12s}
+.hx-rv .rbtns{position:relative;display:flex;gap:8px;margin-top:20px;opacity:0;transform:translateY(10px);transition:all .4s;width:min(260px,70vw)}
+.hx-rv.shown .rbtns{opacity:1;transform:none}
+.hx-rv .rbtns button{flex:1}
+.hx-rv .rsub{position:relative;color:#fff;opacity:.75;font-size:12px;margin-top:10px;text-align:center}
+.hx-spark{position:absolute;left:50%;top:44%;width:8px;height:8px;border-radius:50%;background:var(--c,#ffd34d);box-shadow:0 0 10px var(--c,#ffd34d);pointer-events:none;animation:hxSpark .9s ease-out forwards}
+@keyframes hxSpark{from{transform:translate(-50%,-50%) scale(1);opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.2);opacity:0}}
+@keyframes hxReveal{0%{transform:translateY(70px) scale(.22) rotateY(0)}62%{transform:translateY(0) scale(1.08) rotateY(480deg)}100%{transform:scale(1) rotateY(540deg)}}
+/* ---- 콤보 ---- */
+.hx-combo{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);font-size:30px;font-weight:900;color:#ffd34d;text-shadow:0 3px 0 #1b2a6b,0 0 18px #ff9d2e;pointer-events:none;display:none;white-space:nowrap}
+.hx-combo.on{display:block;animation:hxCombo .9s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes hxCombo{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}30%{transform:translate(-50%,-50%) scale(1.25);opacity:1}70%{transform:translate(-50%,-60%) scale(1);opacity:1}100%{transform:translate(-50%,-90%) scale(.9);opacity:0}}
+.hx-flash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#fff6 0,#ffd34d55 40%,transparent 70%);opacity:0}
+.hx-flash.on{animation:hxFlash .45s ease-out}
+@keyframes hxFlash{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+/* ---- 카드북 ---- */
+.hx-book{width:min(380px,100%);background:linear-gradient(160deg,#1b2a6b,#3a3f9e);border-radius:22px;padding:16px;box-shadow:0 10px 40px #0008;max-height:90%;overflow:auto;color:#fff}
+.hx-book h3{margin:0 0 2px;font-size:18px;text-align:center}
+.hx-book p{margin:0 0 6px;font-size:12px;opacity:.8;text-align:center}
+.hx-book h4{margin:12px 0 6px;font-size:13px;color:#ffd34d}
+.hx-bgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;perspective:600px}
+.hx-mini{aspect-ratio:5/7;border-radius:10px;border:2px solid #ffffff55;background:repeating-linear-gradient(45deg,#ffffff10 0 5px,transparent 5px 10px),#2a2f7a;color:#ffffff66;font-size:20px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3px;text-align:center;position:relative;overflow:hidden;transition:transform .2s}
+.hx-mini.on{background:linear-gradient(160deg,#fff,#eef0ff);border-color:var(--rc,#ffd34d);color:#1b2a6b;font-size:12px;line-height:1.2;word-break:keep-all;cursor:pointer;animation:hxFloat 3s ease-in-out infinite}
+.hx-mini.on b{font-size:20px;display:block;margin-bottom:2px}
+.hx-mini.on::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#ffffffb0 45%,transparent 60%);background-size:250% 100%;animation:hxShine 2.8s linear infinite}
+.hx-mini.on:active{transform:scale(.94)}
+@keyframes hxFloat{0%,100%{transform:translateY(0) rotateY(-6deg)}50%{transform:translateY(-3px) rotateY(6deg)}}
+@keyframes hxShine{from{background-position:150% 0}to{background-position:-150% 0}}
+/* ---- 완주 쿠폰 ---- */
+.hx-cp{width:min(330px,100%);border-radius:20px;padding:18px 18px 14px;box-shadow:0 12px 44px #000a;text-align:center;position:relative;overflow:hidden;animation:hxPop .5s cubic-bezier(.2,1.6,.4,1);color:#1b2a6b}
+.hx-cp.gold{background:linear-gradient(150deg,#fff6cf,#ffd34d 55%,#e0a420)}
+.hx-cp.silver{background:linear-gradient(150deg,#ffffff,#d7dbe8 55%,#a9b0c6)}
+.hx-cp.bronze{background:linear-gradient(150deg,#ffe9d6,#e3a372 55%,#b8703f)}
+.hx-cp .tag{font-size:11px;font-weight:900;letter-spacing:.14em}
+.hx-cp .gr{font-size:40px;font-weight:900;margin:6px 0 2px}
+.hx-cp .code{font-family:ui-monospace,Consolas,monospace;font-size:20px;font-weight:900;letter-spacing:.08em;background:#ffffffb0;border:2px dashed #1b2a6b88;border-radius:12px;padding:8px;margin:12px 0 8px}
+.hx-cp .tx{font-size:12.5px;line-height:1.55;word-break:keep-all;text-align:left;background:#ffffff80;border-radius:10px;padding:8px 10px}
+.hx-cp .demo{display:inline-block;margin-top:8px;font-size:11px;font-weight:900;background:#1b2a6b;color:#fff;border-radius:8px;padding:3px 8px}
+.hx-cp::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#ffffffa0 48%,transparent 60%);background-size:250% 100%;animation:hxShine 3s linear infinite;pointer-events:none}
+.hx-cp button{margin-top:12px;width:100%;position:relative;z-index:1}
 `;
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, parent?: HTMLElement, html?: string) {
@@ -158,6 +225,10 @@ export class HanshinUI {
     private loadingEl: HTMLElement; private loadingText: HTMLElement; private arBtn: HTMLButtonElement;
     private guideEl: HTMLElement; private arrowEl: HTMLElement; private barEl: HTMLElement;
     private pauseEl: HTMLElement; private gameEl: HTMLElement;
+    private vigEl!: HTMLElement; private pillEl!: HTMLElement; private rvEl!: HTMLElement;
+    private comboEl!: HTMLElement; private flashEl!: HTMLElement;
+    /** 짧은 효과음 (외부 파일 없이 Web Audio로 합성) */
+    private actx: AudioContext | null = null;
     private dialogResolve: (() => void) | null = null;
     private toastTimer: any = 0;
 
@@ -240,10 +311,18 @@ export class HanshinUI {
             if (!this.voiceOn) speechSynthesis.cancel();
             else this.toast("🔊 마스코트가 대사를 읽어 줘요", 1600);
         };
+        const bookBtn = el("button", "hx-btn-icon", top, "🃏");
+        bookBtn.title = "카드북";
+        bookBtn.style.padding = "8px 9px";
+        bookBtn.onclick = (e) => { e.stopPropagation(); this.cardBook(); };
         const mapBtn = el("button", "hx-btn-icon", top, "지도");
         mapBtn.onclick = (e) => { e.stopPropagation(); this.showMap(); };
 
         this.hintEl = el("div", "hx-hint", this.root);
+        this.vigEl = el("div", "hx-vig", this.root);
+        this.pillEl = el("div", "hx-pill", this.root);
+        this.flashEl = el("div", "hx-flash", this.root);
+        this.comboEl = el("div", "hx-combo", this.root);
 
         const bottom = el("div", "hx-bottom", this.root);
         this.choicesEl = el("div", "hx-choices", bottom);
@@ -268,10 +347,11 @@ export class HanshinUI {
         this.pauseEl = el("div", "hx-pause", this.root);
         this.gameEl = el("div", "hx-game", this.root);
         this.modalEl = el("div", "hx-modal", this.root);
+        this.rvEl = el("div", "hx-rv", this.root);
         this.toastEl = el("div", "hx-toast", this.root);
 
         // UI 위 터치가 3D 씬으로 새지 않게
-        for (const e of [top, this.dialogEl, this.choicesEl, this.actionsEl, this.modalEl, this.arBtn, this.pauseEl, this.gameEl]) {
+        for (const e of [top, this.dialogEl, this.choicesEl, this.actionsEl, this.modalEl, this.arBtn, this.pauseEl, this.gameEl, this.rvEl]) {
             e.addEventListener("pointerdown", ev => ev.stopPropagation());
         }
         this.refreshHeader();
@@ -433,10 +513,14 @@ export class HanshinUI {
                     if (performance.now() < readyAt) return;
                     if (idx === question.answer) {
                         b.classList.add("right");
+                        const combo = GameState.recordAnswer(wrong);
+                        this.celebrateAnswer(combo);
                         setTimeout(() => { this.choicesEl.style.display = "none"; res(wrong); }, 550);
                     }
                     else {
                         wrong++;
+                        this.sfx("wrong");
+                        try { navigator.vibrate?.([25, 40, 25]); } catch { /* 지원 안 함 */ }
                         b.classList.remove("wrong"); void b.offsetWidth; b.classList.add("wrong");
                         if (question.hint) { hint.style.display = "block"; hint.textContent = "💡 " + question.hint; }
                     }
@@ -466,17 +550,129 @@ export class HanshinUI {
     }
 
     // ---------- card ----------
-    showCard(card: Card, tag = "단서 카드 획득!"): Promise<void> {
-        this.modalEl.innerHTML = "";
-        this.modalEl.style.display = "flex";
-        const c = el("div", "hx-card", this.modalEl);
-        el("div", "tag", c, tag);
-        if (card.keyword) el("div", "kw", c).textContent = card.keyword;
-        el("div", "nm", c).textContent = card.name;
-        el("div", "tx", c).textContent = card.text;
-        const b = el("button", "hx-act primary", c, "확인");
+    showCard(card: Card, tag = "단서 카드 획득!", color = "#ffd34d"): Promise<void> {
         this.refreshHeader();
-        return new Promise(res => b.onclick = (e) => { e.stopPropagation(); this.modalEl.style.display = "none"; res(); });
+        return this.reveal({
+            tag, color,
+            build: f => {
+                if (card.keyword) el("div", "kw", f).textContent = card.keyword;
+                el("div", "nm", f).textContent = card.name;
+                el("div", "tx", f).textContent = card.text;
+            },
+        }).then(() => { });
+    }
+
+    // ---------- 카드 공개 연출: 뒷면 카드가 날아와 커지며 회전 → 앞면 + 홀로그램 ----------
+    /** 카드를 눌러 한 번 더 돌려 볼 수 있음. 반환: 누른 버튼 번호 */
+    reveal(o: { tag: string; color?: string; back?: string; build: (front: HTMLElement) => void; buttons?: { label: string; primary?: boolean }[]; sub?: string }): Promise<number> {
+        const rv = this.rvEl;
+        rv.innerHTML = "";
+        rv.classList.remove("shown");
+        rv.style.display = "flex";
+        rv.style.setProperty("--rc", o.color ?? "#ffd34d");
+        el("div", "rays", rv);
+        el("div", "rtag", rv).textContent = o.tag;
+        const tilt = el("div", "tilt", rv);
+        const flip = el("div", "flip", tilt);
+        el("div", "face back", flip, o.back ?? "18");
+        const front = el("div", "face front", flip);
+        o.build(front);
+        el("div", "holo", front);
+        if (o.sub) el("div", "rsub", rv).textContent = o.sub;
+        const btns = el("div", "rbtns", rv);
+        this.sfx("whoosh");
+        let angle = 540, done = false;
+        const finish = () => {
+            if (done) return; done = true;
+            flip.style.animation = "none";
+            flip.style.transform = `rotateY(${angle}deg)`;
+            rv.classList.add("shown");
+            this.sfx("reveal");
+            try { navigator.vibrate?.(40); } catch { /* 지원 안 함 */ }
+            this.sparks(rv, o.color ?? "#ffd34d", 22);
+        };
+        flip.addEventListener("animationend", finish, { once: true });
+        setTimeout(finish, 1800); // animationend가 안 오는 환경 대비
+        // 카드 누르면 한 바퀴 더
+        flip.onclick = (e) => {
+            e.stopPropagation();
+            if (!done) return;
+            angle += 360;
+            flip.style.transition = "transform 1s cubic-bezier(.3,.8,.3,1)";
+            flip.style.transform = `rotateY(${angle}deg)`;
+            this.sfx("whoosh");
+        };
+        // 손가락·마우스 위치에 따라 기울기 + 빛 반사
+        rv.onpointermove = (e) => {
+            if (!done) return;
+            const r = rv.getBoundingClientRect();
+            const nx = (e.clientX - r.left) / r.width - .5, ny = (e.clientY - r.top) / r.height - .5;
+            tilt.style.transform = `rotateY(${nx * 26}deg) rotateX(${-ny * 22}deg)`;
+            front.style.setProperty("--hx", `${50 + nx * 120}%`);
+            front.style.setProperty("--hy", `${50 + ny * 120}%`);
+        };
+        const list = o.buttons ?? [{ label: "확인", primary: true }];
+        return new Promise(res => list.forEach((b, i) => {
+            const bt = el("button", "hx-act" + (b.primary ? " primary" : ""), btns, b.label);
+            bt.onclick = (e) => { e.stopPropagation(); if (!done) return; rv.style.display = "none"; rv.innerHTML = ""; res(i); };
+        }));
+    }
+
+    /** 반짝이 파티클 (DOM) */
+    private sparks(parent: HTMLElement, color: string, n: number) {
+        for (let i = 0; i < n; i++) {
+            const sp = el("div", "hx-spark", parent);
+            const a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 120;
+            sp.style.setProperty("--dx", `${Math.cos(a) * d}px`);
+            sp.style.setProperty("--dy", `${Math.sin(a) * d}px`);
+            sp.style.setProperty("--c", i % 3 === 0 ? "#ffffff" : color);
+            sp.style.animationDelay = `${Math.random() * .15}s`;
+            setTimeout(() => sp.remove(), 1300);
+        }
+    }
+
+    // ---------- 자세히 보기 레이아웃 (3D 유품이 화면 가운데로 왔을 때) ----------
+    inspectMode(on: boolean, title?: string) {
+        this.root.classList.toggle("inspect", on);
+        this.pillEl.textContent = title ? `🔍 ${title} · 드래그해서 돌려 보기` : "🔍 드래그해서 돌려 보기";
+        if (on) this.sfx("whoosh");
+    }
+
+    // ---------- 정답 손맛: 콤보·번쩍임·효과음·진동 ----------
+    private celebrateAnswer(combo: number) {
+        this.flashEl.classList.remove("on"); void this.flashEl.offsetWidth; this.flashEl.classList.add("on");
+        this.sfx(combo >= 2 ? "combo" : "right");
+        try { navigator.vibrate?.(30); } catch { /* 지원 안 함 */ }
+        if (combo >= 2) {
+            this.comboEl.textContent = combo >= 5 ? `🔥 ${combo} 콤보! 완벽해!` : `🔥 ${combo} 콤보!`;
+            this.comboEl.classList.remove("on"); void this.comboEl.offsetWidth; this.comboEl.classList.add("on");
+        }
+    }
+
+    /** 효과음: 짧은 합성음 (음량 작게) */
+    sfx(kind: "right" | "wrong" | "combo" | "reveal" | "whoosh" | "secret") {
+        try {
+            const Ctx = (window as any).AudioContext || (window as any).webkitAudioContext;
+            if (!Ctx) return;
+            this.actx ??= new Ctx();
+            const ac = this.actx!;
+            if (ac.state === "suspended") ac.resume();
+            const now = ac.currentTime;
+            const tone = (f: number, t0: number, dur: number, type: OscillatorType = "sine", vol = .07, f2?: number) => {
+                const o = ac.createOscillator(), g = ac.createGain();
+                o.type = type; o.frequency.setValueAtTime(f, now + t0);
+                if (f2) o.frequency.exponentialRampToValueAtTime(f2, now + t0 + dur);
+                g.gain.setValueAtTime(0, now + t0); g.gain.linearRampToValueAtTime(vol, now + t0 + .01);
+                g.gain.exponentialRampToValueAtTime(.0001, now + t0 + dur);
+                o.connect(g).connect(ac.destination); o.start(now + t0); o.stop(now + t0 + dur + .02);
+            };
+            if (kind === "right") { tone(660, 0, .12); tone(990, .09, .18); }
+            else if (kind === "combo") { tone(660, 0, .1); tone(880, .07, .1); tone(1320, .14, .22, "triangle"); }
+            else if (kind === "wrong") tone(200, 0, .22, "square", .035, 140);
+            else if (kind === "reveal") { [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * .07, .3, "triangle", .05)); }
+            else if (kind === "whoosh") tone(320, 0, .35, "sine", .03, 900);
+            else if (kind === "secret") { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * .08, .35, "triangle", .05)); }
+        } catch { /* 소리를 못 내도 진행 */ }
     }
 
     // ---------- 메인 힌트 후 일시정지 화면 (XR이 아닌 2D 화면) ----------
@@ -595,7 +791,7 @@ export class HanshinUI {
                 const f = el("div", "front", b);
                 f.innerHTML = `<i>🎓</i>${p.name}<br><span style="font-weight:600;color:#666">${p.course}</span>`;
                 if (p.photo) { const img = new Image(); img.onload = () => { f.innerHTML = ""; f.style.backgroundImage = `url("${p.photo}")`; }; img.src = p.photo; }
-                b.onclick = (e) => {
+                b.onclick = async (e) => {
                     e.stopPropagation();
                     if (lock || b.classList.contains("open")) return;
                     b.classList.add("open");
@@ -605,7 +801,16 @@ export class HanshinUI {
                     if (a.id === p.id) {
                         a.b.classList.add("done"); b.classList.add("done"); pairs++; upd();
                         onMatch?.(p.id);
-                        if (pairs >= profs.length) setTimeout(() => { this.modalEl.style.display = "none"; res(tries); }, 700);
+                        // 짝을 맞히면 그 교수님 카드가 확대·회전하며 공개됨
+                        lock = true;
+                        await new Promise(r => setTimeout(r, 350));
+                        await this.reveal({
+                            tag: `교수님 포토카드 ${pairs}/${profs.length}`, color: p.color ?? "#5b4fc4",
+                            build: f => { f.innerHTML = `<div class="em">🎓</div><div class="kw" style="font-size:28px">${p.name}</div><div class="nm">${p.course}</div><div class="tx">18관 ${p.room}호\n\n사진 대신 이름 카드로 표시해요.</div>`; },
+                            buttons: [{ label: pairs >= profs.length ? "다 모았다!" : "계속 찾기", primary: true }],
+                        });
+                        lock = false;
+                        if (pairs >= profs.length) setTimeout(() => { this.modalEl.style.display = "none"; res(tries); }, 300);
                     } else {
                         lock = true; upd();
                         setTimeout(() => { a.b.classList.remove("open"); b.classList.remove("open"); lock = false; }, 800);
@@ -801,12 +1006,102 @@ export class HanshinUI {
             else if (d.visited.includes(f.id)) status = "진행 중";
             el("i", cls, row).textContent = status;
         }
+        const book = el("button", "hx-act primary", m, "🃏 카드북 보기");
+        book.style.width = "100%"; book.style.marginTop = "8px";
+        book.onclick = (e) => { e.stopPropagation(); this.cardBook(); };
         const dsn = el("button", "hx-act", m, "🎓 이 탐험의 설계 보기");
         dsn.style.width = "100%"; dsn.style.marginTop = "8px";
         dsn.onclick = (e) => { e.stopPropagation(); this.showDesign(GameState.scenario.design as any, GameState.scenario.objectives); };
+        const fresh = el("button", "hx-act", m, "🔄 새 탐험 시작");
+        fresh.style.width = "100%"; fresh.style.marginTop = "8px";
+        fresh.onclick = async (e) => {
+            e.stopPropagation();
+            const pick = await this.infoCard(c => { c.innerHTML = `<div class="tag">새 탐험</div><div class="nm" style="margin-top:8px">지금까지 기록을 지우고 처음부터 할까요?</div><div class="tx">모은 카드·배지·퀴즈 기록이 모두 지워져요. 다음 사람에게 휴대폰을 건넬 때도 써요.</div>`; },
+                [{ label: "새로 시작", primary: true }, { label: "취소" }]);
+            if (pick === 0) { GameState.reset(); this.refreshHeader(); this.onNewRun?.(); }
+        };
         const close = el("button", "hx-act", m, "닫기");
         close.style.width = "100%"; close.style.marginTop = "8px";
         close.onclick = (e) => { e.stopPropagation(); this.modalEl.style.display = "none"; };
+    }
+
+    /** 새 탐험을 시작하면 호출 (HanshinGame이 1단계로 이동) */
+    onNewRun: (() => void) | null = null;
+
+    // ---------- 카드북 (도감): 모은 카드는 앞면, 못 모은 카드는 뒷면 ----------
+    cardBook() {
+        this.modalEl.innerHTML = "";
+        this.modalEl.style.display = "flex";
+        const bk = el("div", "hx-book", this.modalEl);
+        const d = GameState.data, sc = GameState.scenario as any;
+        type Mini = { on: boolean; face: string; color: string; tag: string; build: (f: HTMLElement) => void };
+        const stageCards: Mini[] = GameState.floors.filter(f => f.clue).map(f => ({
+            on: GameState.hasClue(f.clue.id), face: `<b>${f.id === "4F" ? "🃏" : "🔑"}</b>${f.clue.keyword}`, color: "#ffd34d", tag: `${f.floor} 단서 카드`,
+            build: x => { x.innerHTML = `<div class="kw">${f.clue.keyword}</div><div class="nm">${f.clue.name}</div><div class="tx">${f.clue.text}</div>`; },
+        }));
+        const fin = GameState.floors.find(f => f.reward);
+        if (fin) stageCards.push({
+            on: GameState.hasClue(fin.reward.id), face: `<b>🏆</b>탐험가`, color: "#ff8af0", tag: "18관 탐험가 카드",
+            build: x => { x.innerHTML = `<div class="kw">부엔 까미노!</div><div class="nm">${fin.reward.name}</div><div class="tx">${fin.reward.text}${d.reflection ? `\n\n✍️ “${d.reflection}”` : ""}</div>`; },
+        });
+        const prof: Mini[] = GameState.professors.map(p => ({
+            on: d.profCards.includes(p.id), face: `<b>🎓</b>${p.name.replace(" 교수님", "")}`, color: p.color ?? "#5b4fc4", tag: "교수님 포토카드",
+            build: x => { x.innerHTML = `<div class="em">🎓</div><div class="kw" style="font-size:28px">${p.name}</div><div class="nm">${p.course}</div><div class="tx">18관 ${p.room}호</div>`; },
+        }));
+        const badges: Mini[] = GameState.fakes.map(f => ({
+            on: d.badges.includes(f.badge.id), face: `<b>${f.badge.emoji}</b>${f.badge.name.replace("함정 배지 · ", "")}`, color: "#8affff", tag: "함정 배지",
+            build: x => { x.innerHTML = `<div class="em">${f.badge.emoji}</div><div class="kw" style="font-size:24px">${f.badge.name.replace("함정 배지 · ", "")}</div><div class="nm">${f.fact.title}</div><div class="tx">${f.fact.text}</div>`; },
+        }));
+        const secretNames = ["한고미", "한꾸", "쿠오"];
+        const secrets: Mini[] = secretNames.map(n => ({
+            on: d.secrets.includes(n), face: `<b>✨</b>${n}`, color: "#c79bff", tag: "비밀 배지",
+            build: x => { x.innerHTML = `<div class="em">✨</div><div class="kw" style="font-size:26px">${n}의 비밀</div><div class="tx">${n}를 빠르게 다섯 번 눌러서 찾아낸 숨은 춤이에요.</div>`; },
+        }));
+        const all = [...stageCards, ...prof, ...badges, ...secrets];
+        el("h3", undefined, bk, "🃏 18관 카드북");
+        el("p", undefined, bk, `모은 카드 ${all.filter(x => x.on).length} / ${all.length} · 모은 카드를 누르면 크게 볼 수 있어요`);
+        const section = (name: string, list: Mini[]) => {
+            el("h4", undefined, bk, `${name} ${list.filter(x => x.on).length}/${list.length}`);
+            const g = el("div", "hx-bgrid", bk);
+            for (const it of list) {
+                const c = el("button", "hx-mini" + (it.on ? " on" : ""), g, it.on ? it.face : "?");
+                c.style.setProperty("--rc", it.color);
+                c.onclick = async (e) => {
+                    e.stopPropagation();
+                    if (!it.on) { this.toast("아직 못 찾은 카드예요", 1200); return; }
+                    await this.reveal({ tag: it.tag, color: it.color, build: it.build, buttons: [{ label: "카드북으로", primary: true }] });
+                };
+            }
+        };
+        section("단서 카드", stageCards);
+        section("교수님 포토카드", prof);
+        section("함정 배지", badges);
+        section("비밀 배지", secrets);
+        const close = el("button", "hx-act primary", bk, "닫기");
+        close.style.width = "100%"; close.style.marginTop = "14px";
+        close.onclick = (e) => { e.stopPropagation(); this.modalEl.style.display = "none"; };
+        void sc;
+    }
+
+    // ---------- 완주 쿠폰 (시연용: 실제 교환은 하지 않음) ----------
+    coupon(): Promise<number> {
+        const g = GameState.grade();
+        const cls = g.grade === "골드" ? "gold" : g.grade === "실버" ? "silver" : "bronze";
+        const prize = g.grade === "골드" ? "마스코트 키링 + 스티커 세트" : g.grade === "실버" ? "마스코트 스티커 세트" : "마스코트 스티커 1장";
+        const when = new Date(GameState.data.completedAt ?? Date.now());
+        const stamp = `${when.getFullYear()}.${when.getMonth() + 1}.${when.getDate()} ${String(when.getHours()).padStart(2, "0")}:${String(when.getMinutes()).padStart(2, "0")}`;
+        this.modalEl.innerHTML = "";
+        this.modalEl.style.display = "flex";
+        const c = el("div", "hx-cp " + cls, this.modalEl);
+        c.innerHTML = `<div class="tag">18관 탐험 완주 쿠폰</div><div class="gr">${g.grade === "골드" ? "🥇" : g.grade === "실버" ? "🥈" : "🥉"} ${g.grade}</div>
+            <div style="font-size:13px;font-weight:800">수집 점수 ${g.points}점 · 최대 콤보 ${GameState.data.maxCombo}</div>
+            <div class="code">${GameState.couponCode()}</div>
+            <div class="tx">🎁 <b>운영할 때는</b> 이 화면을 18관 안내 부스에 보여 주면 등급에 맞는 <b>${prize}</b>로 바꿔 주는 방식으로 운영할 계획이에요.<br>📅 완주 ${stamp}<br>🏅 등급 기준: 단서·포토카드·함정 배지·비밀 배지를 모을수록, 오답이 적을수록 점수가 올라가요 (골드 14점 이상, 실버 10점 이상).</div>
+            <div class="demo">시연용 화면 · 실제 상품 교환은 하지 않아요</div>`;
+        this.sparks(this.modalEl, cls === "gold" ? "#ffd34d" : cls === "silver" ? "#ffffff" : "#e3a372", 26);
+        this.sfx("reveal");
+        const b = el("button", "hx-act primary", c, "확인");
+        return new Promise(res => b.onclick = (e) => { e.stopPropagation(); this.modalEl.style.display = "none"; res(0); });
     }
 
     dispose() { this.root.remove(); }

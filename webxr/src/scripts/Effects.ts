@@ -148,6 +148,7 @@ export class FloatSpin extends Behaviour {
     update() {
         const dt = this.context.time.deltaTime; this.t += dt;
         const go = this.gameObject;
+        if (go.userData.hxInspecting) return;   // 화면 가운데로 가져와 보는 중에는 둥둥 효과 멈춤
         if (this.faceCamera && this.context.mainCamera && go.parent) {
             const cam = go.parent.worldToLocal(this.context.mainCamera.getWorldPosition(this.tmp));
             const target = Math.atan2(cam.x - go.position.x, cam.z - go.position.z);

@@ -1,4 +1,4 @@
-import { Behaviour, registerType, serializable } from "@needle-tools/engine";
+import { Behaviour, OrbitControls, registerType, serializable } from "@needle-tools/engine";
 import { Object3D } from "three";
 import { Effects } from "./Effects.js";
 import { FloorData, GameState } from "./GameState.js";
@@ -127,11 +127,19 @@ export class FloorRoute extends Behaviour {
                     if (busy || !this.alive()) return;
                     busy = true;
                     ui.hint(null);
-                    // 빅 이벤트: 유품 터치 → 마스코트가 멈추고 유품 쪽을 가리킨 뒤 설명
+                    // 빅 이벤트: 유품 터치 → 마스코트가 가리키고, 유품은 화면 가운데로 날아와 커지며 천천히 돎
                     mascot?.react("Event_Point", 1.6);
-                    await this.wait(900);
+                    const orbit = this.context.mainCamera?.getComponent(OrbitControls);
+                    if (orbit) orbit.enabled = false;           // 3D 화면: 드래그를 카메라 대신 유품 돌리기에 씀
+                    this.focus = tapped.gameObject;
+                    ui.inspectMode(true, d.name);
+                    await tapped.inspect();
                     if (!this.alive()) return;
                     await this.sayAs(mascot, `${name} · ${d.name}`, [d.text], color, d.source);
+                    if (!this.alive()) return;
+                    ui.inspectMode(false);
+                    await tapped.close();
+                    if (orbit) orbit.enabled = true;
                     if (!this.alive()) return;
                     if (!tapped.found) { tapped.found = true; found++; }
                     busy = false;
@@ -248,12 +256,14 @@ export class FloorRoute extends Behaviour {
         if (!this.alive()) return;
         GameState.setPost(post);
         const d0 = GameState.data, total = sc.quiz.length;
-        const mins = Math.max(1, Math.round((Date.now() - d0.firstVisit) / 60000));
+        GameState.markCompleted();
+        const mins = GameState.elapsedMinutes();
         const wrongSum = Object.values(d0.wrong).reduce((a, b) => a + b, 0);
         await ui.result(GameState.score(d0.pre), GameState.score(post)!, total, [
             ["추리 문제 오답", `${wrongSum}번`],
             ["함정 배지", `${d0.badges.length} / ${GameState.fakes.length}`],
             ["교수님 포토카드", `${d0.profCards.length} / ${GameState.professors.length}`],
+            ["최대 콤보", `${d0.maxCombo}연속`],
             ["탐험 시간", `약 ${mins}분`],
         ], sc.surveyUrl || undefined, GameState.summaryText());
         if (!this.alive()) return;
@@ -263,11 +273,16 @@ export class FloorRoute extends Behaviour {
         const badges = d.badges.length;
         const myWay = GameState.data.reflection ? `\n\n✍️ 나의 좋은 길: “${GameState.data.reflection}”` : "";
         await ui.showCard({ ...floor.reward, keyword: "부엔 까미노!", text: `${floor.reward.text}${myWay}\n\n🏅 함정 배지 ${badges}/${GameState.fakes.length} · 🃏 포토카드 ${d.profCards.length}/${GameState.professors.length}` },
-            first ? "탐험 완료!" : "탐험 완료 (이미 받은 카드)");
+            first ? "탐험 완료!" : "탐험 완료 (이미 받은 카드)", "#ff8af0");
+        if (!this.alive()) return;
+        // 완주 보상: 등급별 쿠폰 (시연용 — '운영할 때는 이렇게 하겠다'를 보여 주는 화면)
+        Effects.confetti(this.anchor, 4);
+        await ui.coupon();
         if (!this.alive()) return;
         const survey = GameState.scenario.surveyUrl;
         ui.actions([
             ...(survey ? [{ label: "📝 설문", primary: true, onClick: () => { navigator.clipboard?.writeText(GameState.summaryText()).catch(() => { }); window.open(survey, "_blank", "noopener"); } }] : []),
+            { label: "🃏 카드북", onClick: () => ui.cardBook() },
             { label: "탐험 기록", onClick: () => ui.showMap(this.floorId) },
             { label: "처음부터 다시", onClick: () => { GameState.reset(); ui.refreshHeader(); this.game.goTo(GameState.floors[0].qr); } },
         ]);

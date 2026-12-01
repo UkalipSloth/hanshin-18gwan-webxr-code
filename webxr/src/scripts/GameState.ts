@@ -24,12 +24,23 @@ export interface SaveData {
     wrong: Record<string, number>;               // 단계별 추리 오답 수
     times: Record<string, { s: number; e?: number }>; // 단계별 시작·완료 시각(ms)
     reflection: string;      // 성찰 한 문장
+    // ---- 탐험 회차 (v6.2) ----
+    runId: string;           // 이번 탐험의 고유 번호 (완주 쿠폰 번호에 사용)
+    completedAt: number | null; // 5단계 완주 시각
+    maxCombo: number;        // 첫 시도 정답 최대 연속
+    combo: number;           // 지금 연속 정답 수
+    secrets: string[];       // 숨은 이스터에그로 얻은 비밀 배지 (마스코트 이름)
 }
 
 const STORAGE_KEY = "hanshin_18gwan_xr_v2";
 const VERSION = 2;
 
-const blank = (): SaveData => ({ version: VERSION, visited: [], clues: [], badges: [], hints: [], profCards: [], firstVisit: Date.now(), pre: null, post: null, wrong: {}, times: {}, reflection: "" });
+const newRunId = () => Math.random().toString(36).slice(2, 6).toUpperCase() + Date.now().toString(36).slice(-4).toUpperCase();
+const blank = (): SaveData => ({ version: VERSION, visited: [], clues: [], badges: [], hints: [], profCards: [], firstVisit: Date.now(), pre: null, post: null, wrong: {}, times: {}, reflection: "",
+    runId: newRunId(), completedAt: null, maxCombo: 0, combo: 0, secrets: [] });
+
+/** 완주 후 이 시간이 지나면 다음 접속 때 '새 탐험'을 먼저 권함 */
+export const NEW_RUN_AFTER_MS = 6 * 60 * 60 * 1000;
 
 export class GameState {
 
@@ -46,7 +57,11 @@ export class GameState {
             const raw = localStorage.getItem(STORAGE_KEY);
             if (raw) {
                 const p = JSON.parse(raw) as SaveData;
-                if (p.version === VERSION) return { ...blank(), ...p };
+                if (p.version === VERSION) {
+                    const d = { ...blank(), ...p };
+                    if (!p.runId) d.runId = newRunId(); // 예전 기록에는 회차 번호가 없음
+                    return d;
+                }
             }
         }
         catch (e) { console.warn("[GameState] load failed", e); }
@@ -109,13 +124,61 @@ export class GameState {
     static setReflection(t: string) { this.data.reflection = t; this.save(); }
     static score(r: boolean[] | null) { return r ? r.filter(Boolean).length : null; }
 
+    // ---------- 탐험 회차 ----------
+    /** 기록이 있는지 (1단계라도 방문했거나 카드를 모았으면) */
+    static get hasProgress() { const d = this.data; return d.visited.length > 0 || d.clues.length > 0 || d.badges.length > 0; }
+    static get completed() { return !!this.data.completedAt; }
+    /** 완주한 지 오래됐으면 새 탐험을 권함 */
+    static get staleRun() { const c = this.data.completedAt; return !!c && Date.now() - c > NEW_RUN_AFTER_MS; }
+    static markCompleted() { if (!this.data.completedAt) { this.data.completedAt = Date.now(); this.save(); } }
+
+    /** 탐험 시간(분): 첫 단계 시작부터 완주(또는 마지막 완료)까지. 첫 방문 날짜와 무관 */
+    static elapsedMinutes(): number {
+        const t = Object.values(this.data.times);
+        const start = t.length ? Math.min(...t.map(x => x.s)) : this.data.firstVisit;
+        const ends = t.map(x => x.e ?? 0).filter(Boolean);
+        const end = this.data.completedAt ?? (ends.length ? Math.max(...ends) : Date.now());
+        return Math.max(1, Math.round((end - start) / 60000));
+    }
+
+    // ---------- 콤보 · 비밀 배지 ----------
+    /** 추리 문제 하나 결과 반영. 반환: 지금 콤보 수 */
+    static recordAnswer(wrong: number): number {
+        const d = this.data;
+        d.combo = wrong === 0 ? d.combo + 1 : 0;
+        d.maxCombo = Math.max(d.maxCombo, d.combo);
+        this.save();
+        return d.combo;
+    }
+    static addSecret(name: string) { return this.pushUnique(this.data.secrets, name); }
+
+    /** 수집 점수와 등급 (완주 쿠폰용) */
+    static grade(): { points: number; max: number; grade: "골드" | "실버" | "브론즈" } {
+        const d = this.data;
+        const stageCards = this.floors.filter(f => f.clue).filter(f => this.hasClue(f.clue.id)).length;
+        const secretsMax = 3;
+        let points = stageCards + d.profCards.length + d.badges.length + d.secrets.length;
+        const wrong = Object.values(d.wrong).reduce((a, b) => a + b, 0);
+        if (wrong === 0) points += 2; else if (wrong <= 3) points += 1;
+        if (d.maxCombo >= 5) points += 1;
+        const max = this.floors.filter(f => f.clue).length + this.professors.length + this.fakes.length + secretsMax + 3;
+        const grade = points >= 14 ? "골드" : points >= 10 ? "실버" : "브론즈";
+        return { points, max, grade };
+    }
+
+    /** 완주 쿠폰 번호 (회차 번호 기반, 시연용) */
+    static couponCode(): string {
+        const id = this.data.runId.padEnd(8, "0");
+        return `HS18-${id.slice(0, 4)}-${id.slice(4, 8)}`;
+    }
+
     /** 설문에 붙여 넣을 요약 (개인정보 없음) */
     static summaryText(): string {
         const d = this.data, q = this.scenario.quiz.length;
-        const mins = Math.round((Date.now() - d.firstVisit) / 60000);
+        const mins = this.elapsedMinutes();
         const wrong = Object.values(d.wrong).reduce((a, b) => a + b, 0);
         return [`사전 ${this.score(d.pre) ?? "-"}/${q}`, `사후 ${this.score(d.post) ?? "-"}/${q}`, `오답 ${wrong}`, `배지 ${d.badges.length}/${this.fakes.length}`,
-            `포토카드 ${d.profCards.length}/${this.professors.length}`, `소요 ${mins}분`, `성찰: ${d.reflection || "-"}`].join(" | ");
+            `포토카드 ${d.profCards.length}/${this.professors.length}`, `최대 콤보 ${d.maxCombo}`, `소요 ${mins}분`, `성찰: ${d.reflection || "-"}`].join(" | ");
     }
 
     // ---------- URL ----------

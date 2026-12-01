@@ -13,7 +13,7 @@
 
 <p align="center">
   <img src="docs/images/demo.gif" width="240" alt="시연 GIF: 메인 힌트, 가짜 QR 미니게임, 서브 힌트, 엔딩"><br>
-  <sub>웹 시연 영상 전체(3분 22초)는 <a href="https://github.com/UkalipSloth/hanshin-18gwan-webxr-code/releases/tag/v6.1">v6.1 릴리스</a>에 첨부되어 있습니다.</sub>
+  <sub>웹 시연 영상 전체(3분 53초, v6.2)는 <a href="https://github.com/UkalipSloth/hanshin-18gwan-webxr-code/releases/tag/v6.2">v6.2 릴리스</a>에 첨부되어 있습니다.</sub>
 </p>
 
 <p align="center">
